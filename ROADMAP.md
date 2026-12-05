@@ -4,7 +4,7 @@ One step per pull request, reviewed and merged by me. December runs three build 
 
 ## v0.1.0 — Python package and CLI (Dec 2026)
 
-- [ ] **1. Project skeleton (Sat 5 Dec)** — uv, src layout, ruff (lint + format), strict mypy, pytest + hypothesis, GitHub Actions CI on Python 3.11–3.13, typed package, one test.
+- [x] **1. Project skeleton (Sat 5 Dec)** — uv, src layout, ruff (lint + format), strict mypy, pytest + hypothesis, GitHub Actions CI on Python 3.11–3.13, typed package, one test.
 - [ ] **2. Span model and OTLP reader (Tue 8 Dec)** — pin the `gen_ai.*` attribute names to a specific semantic-conventions-genai release (record the version and link in `docs/conventions.md`); Pydantic models for agent, model-call, tool and evaluation spans; reader for OTLP JSON trace exports; tests with hand-written fixtures.
 - [ ] **3. Synthetic trace generator (Thu 10 Dec)** — seeded generator emitting realistic OTLP JSON: `invoke_agent` → `chat` / `execute_tool` trees, retries, cache hits, reasoning tokens, evaluation events, and a case outcome (resolved / escalated / reopened) on the root span. Round-trip tests through the reader.
 - [ ] **4. Pricing adapter (Sat 12 Dec)** — price per token class from a YAML pricing file or a local copy of a community cost-map JSON (read, not vendored); prefer provider-reported cost when present and record `source = provider | local`, following the open OpenTelemetry cost proposal. Tests for each token class.

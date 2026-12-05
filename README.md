@@ -37,6 +37,20 @@ v0.2 (January 2027) adds an OpenTelemetry Collector processor in Go that compute
 
 The build plan is in [ROADMAP.md](ROADMAP.md).
 
+## Development
+
+Needs [uv](https://docs.astral.sh/uv/) and Python 3.11 or later.
+
+```bash
+uv sync                  # create the environment
+uv run ruff check .      # lint
+uv run ruff format .     # format
+uv run mypy              # type-check (strict)
+uv run pytest            # tests (including property-based tests)
+```
+
+CI runs the same checks on Python 3.11, 3.12 and 3.13 for every pull request.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

@@ -1,0 +1,146 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "demo-support-assistant" } }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": { "name": "demo.instrumentation", "version": "0.0.1" },
+          "spans": [
+            {
+              "traceId": "5b8efff798038103d269b633813fc60c",
+              "spanId": "eee19b7ec3c1b174",
+              "parentSpanId": "",
+              "name": "invoke_agent triage-agent",
+              "kind": 1,
+              "startTimeUnixNano": "1765180800000000000",
+              "endTimeUnixNano": "1765180806500000000",
+              "status": { "code": 1 },
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "invoke_agent" } },
+                { "key": "gen_ai.agent.id", "value": { "stringValue": "agent-001" } },
+                { "key": "gen_ai.agent.name", "value": { "stringValue": "triage-agent" } },
+                { "key": "gen_ai.agent.version", "value": { "stringValue": "1.2.0" } },
+                { "key": "gen_ai.conversation.id", "value": { "stringValue": "conv-0001" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": "3300" } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": "540" } }
+              ],
+              "events": [
+                {
+                  "name": "gen_ai.evaluation.result",
+                  "timeUnixNano": "1765180806400000000",
+                  "attributes": [
+                    { "key": "gen_ai.evaluation.name", "value": { "stringValue": "groundedness" } },
+                    { "key": "gen_ai.evaluation.score.value", "value": { "doubleValue": 0.92 } },
+                    { "key": "gen_ai.evaluation.score.label", "value": { "stringValue": "pass" } },
+                    { "key": "gen_ai.evaluation.explanation", "value": { "stringValue": "All claims supported by the retrieved order record." } },
+                    { "key": "gen_ai.response.id", "value": { "stringValue": "resp-0003" } }
+                  ]
+                },
+                {
+                  "name": "custom.checkpoint",
+                  "timeUnixNano": "1765180806450000000",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "traceId": "5b8efff798038103d269b633813fc60c",
+              "spanId": "a1a1a1a1a1a1a1a1",
+              "parentSpanId": "eee19b7ec3c1b174",
+              "name": "chat demo-model-large",
+              "kind": "SPAN_KIND_CLIENT",
+              "startTimeUnixNano": "1765180800100000000",
+              "endTimeUnixNano": "1765180801900000000",
+              "status": { "code": "STATUS_CODE_ERROR", "message": "rate limited" },
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "demo-provider" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "demo-model-large" } },
+                { "key": "error.type", "value": { "stringValue": "rate_limit_exceeded" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": "1200" } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 0 } }
+              ]
+            },
+            {
+              "traceId": "5b8efff798038103d269b633813fc60c",
+              "spanId": "b2b2b2b2b2b2b2b2",
+              "parentSpanId": "eee19b7ec3c1b174",
+              "name": "chat demo-model-large",
+              "kind": 3,
+              "startTimeUnixNano": "1765180802000000000",
+              "endTimeUnixNano": "1765180803500000000",
+              "status": {},
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "demo-provider" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "demo-model-large" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "demo-model-large-2026-01" } },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "resp-0002" } },
+                { "key": "gen_ai.conversation.id", "value": { "stringValue": "conv-0001" } },
+                { "key": "gen_ai.response.finish_reasons", "value": { "arrayValue": { "values": [ { "stringValue": "tool_calls" } ] } } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": "1200" } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": "180" } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": "1000" } },
+                { "key": "gen_ai.usage.reasoning.output_tokens", "value": { "intValue": "120" } }
+              ]
+            },
+            {
+              "traceId": "5b8efff798038103d269b633813fc60c",
+              "spanId": "c3c3c3c3c3c3c3c3",
+              "parentSpanId": "eee19b7ec3c1b174",
+              "name": "execute_tool lookup_order",
+              "kind": 1,
+              "startTimeUnixNano": "1765180803600000000",
+              "endTimeUnixNano": "1765180804100000000",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "lookup_order" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "call-0001" } }
+              ]
+            },
+            {
+              "traceId": "5b8efff798038103d269b633813fc60c",
+              "spanId": "d4d4d4d4d4d4d4d4",
+              "parentSpanId": "c3c3c3c3c3c3c3c3",
+              "name": "GET /orders/{id}",
+              "kind": 3,
+              "startTimeUnixNano": "1765180803650000000",
+              "endTimeUnixNano": "1765180804050000000",
+              "attributes": [
+                { "key": "http.request.method", "value": { "stringValue": "GET" } },
+                { "key": "http.response.status_code", "value": { "intValue": "200" } }
+              ]
+            },
+            {
+              "traceId": "5b8efff798038103d269b633813fc60c",
+              "spanId": "e5e5e5e5e5e5e5e5",
+              "parentSpanId": "eee19b7ec3c1b174",
+              "name": "chat demo-model-large",
+              "kind": 3,
+              "startTimeUnixNano": "1765180804200000000",
+              "endTimeUnixNano": "1765180806300000000",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "demo-provider" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "demo-model-large" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "demo-model-large-2026-01" } },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "resp-0003" } },
+                { "key": "gen_ai.response.finish_reasons", "value": { "arrayValue": { "values": [ { "stringValue": "stop" } ] } } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": "900" } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": "360" } },
+                { "key": "gen_ai.usage.cache_write.input_tokens", "value": { "intValue": "400" } },
+                { "key": "gen_ai.usage.cost.total", "value": { "doubleValue": 0.0123 } },
+                { "key": "gen_ai.usage.cost.currency", "value": { "stringValue": "USD" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

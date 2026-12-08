@@ -11,4 +11,27 @@ try:
 except PackageNotFoundError:  # running from a source tree without installing
     __version__ = "0.0.0"
 
-__all__ = ["__version__"]
+from genai_unit_economics.otlp import OTLPFormatError, parse_otlp_json, read_otlp_json
+from genai_unit_economics.spans import (
+    AgentSpan,
+    EvaluationResult,
+    GenAISpan,
+    ModelCallSpan,
+    OtherSpan,
+    TokenUsage,
+    ToolSpan,
+)
+
+__all__ = [
+    "AgentSpan",
+    "EvaluationResult",
+    "GenAISpan",
+    "ModelCallSpan",
+    "OTLPFormatError",
+    "OtherSpan",
+    "TokenUsage",
+    "ToolSpan",
+    "__version__",
+    "parse_otlp_json",
+    "read_otlp_json",
+]

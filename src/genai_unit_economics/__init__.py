@@ -11,6 +11,7 @@ try:
 except PackageNotFoundError:  # running from a source tree without installing
     __version__ = "0.0.0"
 
+from genai_unit_economics.extensions import CaseOutcome, SpanPurpose
 from genai_unit_economics.otlp import OTLPFormatError, parse_otlp_json, read_otlp_json
 from genai_unit_economics.spans import (
     AgentSpan,
@@ -21,17 +22,23 @@ from genai_unit_economics.spans import (
     TokenUsage,
     ToolSpan,
 )
+from genai_unit_economics.synth import SynthConfig, SynthTrace, generate
 
 __all__ = [
     "AgentSpan",
+    "CaseOutcome",
     "EvaluationResult",
     "GenAISpan",
     "ModelCallSpan",
     "OTLPFormatError",
     "OtherSpan",
+    "SpanPurpose",
+    "SynthConfig",
+    "SynthTrace",
     "TokenUsage",
     "ToolSpan",
     "__version__",
+    "generate",
     "parse_otlp_json",
     "read_otlp_json",
 ]

@@ -119,6 +119,38 @@ numbers, and enum fields (`kind`, `status.code`) may be integers or names.
 
 ## This project's own extensions
 
-None yet. Step 3 (synthetic generator) adds a case-outcome attribute on the
-root span; it will be listed here under a project-specific namespace, clearly
-separate from `gen_ai.*`.
+These names are **not** OpenTelemetry conventions. They live under the `gue.`
+namespace (short for *genai-unit-economics*) so they cannot be confused with
+`gen_ai.*`, and they are defined in
+[`src/genai_unit_economics/extensions.py`](../src/genai_unit_economics/extensions.py).
+The synthetic generator emits them; the reader keeps them in `attributes`.
+
+| Attribute | Set on | Values | Why it exists |
+|---|---|---|---|
+| `gue.case.id` | root span | free-form string | Joins a trace to the business case it served. The conventions have `gen_ai.conversation.id`, but a case (ticket, claim) can span several conversations. |
+| `gue.case.outcome` | root span | `resolved`, `escalated`, `reopened` | Outcome as known when the trace was recorded. Step 6 lets outcomes from a ticketing system override it. |
+| `gue.span.purpose` | model-call span | `work` (default when absent), `evaluation` | Separates LLM-judge calls from calls that served the customer, so evaluation overhead can be costed. The pinned release has evaluation *events* but no way to mark the judge's own model call. |
+
+Whether the SIG should standardise something like these is one of the open
+questions for the step 9 design notes.
+
+## Synthetic traces
+
+`genai_unit_economics.synth.generate()` writes OTLP JSON that uses only the
+attributes above (pinned `gen_ai.*` names plus the `gue.*` extensions), plus
+the stable `service.name` resource attribute and `http.request.method` on plain
+HTTP spans. Behaviour worth knowing when reading its output:
+
+- Failed attempts are `chat` spans with status `ERROR` and `error.type`
+  `rate_limited` (no usage reported) or `timeout` (prompt tokens reported,
+  zero output). The retry is the next sibling `chat` span for the same model.
+  There is no retry or attempt attribute upstream, so none is emitted.
+- With caching on, a case's first call reports `cache_write.input_tokens` and
+  later calls report `cache_read.input_tokens`, both as subsets of
+  `input_tokens`. With caching off, the cache attributes are absent, not zero.
+- `reasoning.output_tokens` is a subset of `output_tokens`.
+- By default each `invoke_agent` span also reports the summed usage of every
+  model call below it (including failed attempts and the judge), as some
+  instrumentations do. That is deliberate: it is the double-counting case
+  step 5 must handle. Turn it off with `SynthConfig(usage_on_agent_spans=False)`.
+- All names are synthetic (`demo-provider`, `demo-model-large`, `support-agent`).

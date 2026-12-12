@@ -68,6 +68,12 @@ SERVICE_NAME: Final = "service.name"
 # verbatim instead of mapping it to fields.
 PROPOSED_USAGE_COST_PREFIX: Final = "gen_ai.usage.cost."
 
+# Names from the open PR #443 ("Add per-operation cost conventions"). The
+# pricing module reads them when present; they may still change before merge.
+PROPOSED_USAGE_COST_AMOUNT: Final = "gen_ai.usage.cost.amount"
+PROPOSED_USAGE_COST_CURRENCY: Final = "gen_ai.usage.cost.currency"
+PROPOSED_USAGE_COST_SOURCE: Final = "gen_ai.usage.cost.source"
+
 # --- Well-known ``gen_ai.operation.name`` values, grouped by span category ---
 # The agent-span convention also allows ``invoke_{framework_entrypoint}``, so
 # any operation starting with ``invoke_`` is treated as an agent span.

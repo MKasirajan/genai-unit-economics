@@ -9,6 +9,7 @@ authors = [{ name = "Kasirajan Mahalingam" }]
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.9",
+    "pyyaml>=6.0",
     "typing-extensions>=4.12",
 ]
 classifiers = [
@@ -32,6 +33,7 @@ dev = [
     "hypothesis>=6.120",
     "pytest>=8.3",
     "ruff>=0.8",
+    "types-pyyaml>=6.0",
 ]
 
 [tool.ruff]

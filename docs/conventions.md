@@ -99,15 +99,66 @@ merged and released, this project treats all of them as proposals:
 
 | Topic | Upstream discussion | How this project handles it now |
 |---|---|---|
-| Per-call cost (`gen_ai.usage.cost.*`) | PR #443 | Anything under the `gen_ai.usage.cost.` prefix is kept verbatim in `ModelCallSpan.proposed_cost_attributes`. No field names are assumed. |
-| Cost per token class | PR #484 | Not read yet. Step 4 (pricing) revisits it. |
-| Cost allocation | PR #575 | Not read yet. Step 7 (chargeback) revisits it. |
+| Per-call cost (`gen_ai.usage.cost.*`) | [PR #443](https://github.com/open-telemetry/semantic-conventions-genai/pull/443) (open) | The pricing module reads `gen_ai.usage.cost.amount`, `gen_ai.usage.cost.currency` and `gen_ai.usage.cost.source` (see below). Everything under the `gen_ai.usage.cost.` prefix is also kept verbatim in `ModelCallSpan.proposed_cost_attributes`. |
+| Cost per token class | [Issue #484](https://github.com/open-telemetry/semantic-conventions-genai/issues/484), [PR #607](https://github.com/open-telemetry/semantic-conventions-genai/pull/607) (open) | Not read from spans. This project computes its own per-class split (`CallCost.by_class`) when it prices a call locally. |
+| Cost allocation | [Issue #575](https://github.com/open-telemetry/semantic-conventions-genai/issues/575) | Not read yet. Step 7 (chargeback) revisits it. |
 | Evaluation metadata | PR #590 | Not read yet. Only the released `gen_ai.evaluation.*` attributes are used. |
 
-The PR numbers are the ones this project tracks; the attribute names in them
-may change before merge. The test fixture uses `gen_ai.usage.cost.total` and
-`gen_ai.usage.cost.currency` only as placeholder names to check the
-pass-through, not as a claim about the final spelling.
+The attribute names in open proposals may change before merge. The reader test
+fixture uses `gen_ai.usage.cost.total` as a placeholder to check the
+pass-through; the pricing module does **not** read it, because it is not a name
+any proposal uses.
+
+### Cost attributes read by the pricing module (proposed, PR #443)
+
+Checked on 2026-12-12 against the PR as last published; PR #443 is still open.
+
+| Attribute | Type in the proposal | How it is used |
+|---|---|---|
+| `gen_ai.usage.cost.amount` | double | Cost of the call. When present, numeric, non-negative and paired with a currency, it wins over local pricing and the call is recorded with `source = provider`. |
+| `gen_ai.usage.cost.currency` | string, ISO 4217 | Required alongside the amount. An amount without a currency is ignored (it cannot be added up) and the call is priced locally, with a note. |
+| `gen_ai.usage.cost.source` | enum `provider` \| `local` | Kept as `CallCost.span_reported_source`, not used for the decision. |
+
+`CallCost.source` reuses the same two words from this package's point of view:
+`provider` means *the telemetry already carried a cost* (whether the model
+provider, a gateway or the emitting SDK computed it); `local` means *this
+package priced the call from its token counts*. A span whose
+`gen_ai.usage.cost.source` is `local` (the emitter computed it) therefore still
+gets `CallCost.source = provider` here, and the span's own value is kept
+alongside. Whether these two layers should be told apart upstream is one of the
+open questions for the step 9 design notes.
+
+The per-class names proposed in #484/#607 (`gen_ai.usage.cost.input`,
+`.output`, `.cache_read`, `.cache_write`, `.reasoning`, and `.tool` in #484)
+are not read: the proposals do not yet pin down whether `input` includes cached
+tokens, so mapping them would be a guess.
+
+## Pricing inputs
+
+Prices are read from local files only; nothing is downloaded.
+
+- **YAML pricing file** (this project's own format, see
+  [`examples/pricing.yaml`](../examples/pricing.yaml)): `currency`, `unit`
+  (`per_token`, `per_1k_tokens` or `per_1m_tokens`) and, per model, `provider`
+  plus prices for `input`, `output`, `cache_read`, `cache_write` and
+  `reasoning`. A model can list several providers.
+- **Community cost map**: a local copy of a file in the shape of LiteLLM's
+  [`model_prices_and_context_window.json`](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json).
+  Fields read: `input_cost_per_token`, `output_cost_per_token`,
+  `cache_read_input_token_cost`, `cache_creation_input_token_cost`,
+  `output_cost_per_reasoning_token` and `litellm_provider` (field names as
+  described in LiteLLM's
+  [add-model-pricing guide](https://docs.litellm.ai/docs/provider_registration/add_model_pricing),
+  checked on 2026-12-12). Prices are taken as US dollars per token. Entries
+  without both input and output token prices, and `sample_spec`, are skipped.
+  The file is not vendored in this repository.
+
+Token classes are disjoint, so each token is billed once: uncached input is
+`input_tokens - cache_read - cache_write`, visible output is
+`output_tokens - reasoning`. A missing cache price falls back to the input
+price and a missing reasoning price to the output price. A model with no price
+is reported as unpriced (`amount = None`), never as free; a call that reported
+no tokens at all (for example a rate-limited attempt) costs zero.
 
 ## OTLP JSON input
 

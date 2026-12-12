@@ -1,0 +1,34 @@
+{
+    "sample_spec": {
+        "input_cost_per_token": 0.0,
+        "output_cost_per_token": 0.0,
+        "litellm_provider": "one of the providers",
+        "mode": "one of: chat, embedding, completion, image_generation"
+    },
+    "demo-model-large": {
+        "input_cost_per_token": 3e-06,
+        "output_cost_per_token": 1.5e-05,
+        "cache_read_input_token_cost": 3e-07,
+        "cache_creation_input_token_cost": 3.75e-06,
+        "litellm_provider": "demo-provider",
+        "mode": "chat"
+    },
+    "demo-reasoner": {
+        "input_cost_per_token": 5e-06,
+        "output_cost_per_token": 2e-05,
+        "output_cost_per_reasoning_token": 2e-05,
+        "litellm_provider": "demo-provider",
+        "mode": "chat"
+    },
+    "other-gateway/demo-model-large": {
+        "input_cost_per_token": 3.3e-06,
+        "output_cost_per_token": 1.65e-05,
+        "litellm_provider": "other-gateway",
+        "mode": "chat"
+    },
+    "demo-image-model": {
+        "output_cost_per_image": 0.04,
+        "litellm_provider": "demo-provider",
+        "mode": "image_generation"
+    }
+}

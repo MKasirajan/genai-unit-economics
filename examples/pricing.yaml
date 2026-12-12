@@ -1,0 +1,26 @@
+# Example pricing file for the synthetic demo models.
+#
+# Prices are made up for illustration. They are not any provider's list price.
+# `unit` is one of per_token, per_1k_tokens or per_1m_tokens (the default).
+# A missing cache price falls back to `input`; a missing reasoning price falls
+# back to `output`.
+currency: USD
+unit: per_1m_tokens
+models:
+  demo-model-large:
+    provider: demo-provider
+    input: 3.00
+    output: 15.00
+    cache_read: 0.30
+    cache_write: 3.75
+  demo-reasoner:
+    provider: demo-provider
+    input: 5.00
+    output: 20.00
+    cache_read: 0.50
+    cache_write: 6.25
+    reasoning: 20.00
+  demo-model-small:
+    provider: demo-provider
+    input: 0.25
+    output: 1.25

@@ -160,6 +160,34 @@ price and a missing reasoning price to the output price. A model with no price
 is reported as unpriced (`amount = None`), never as free; a call that reported
 no tokens at all (for example a rate-limited attempt) costs zero.
 
+## Cost roll-up rules
+
+`genai_unit_economics.rollup.roll_up()` gives every span an *exclusive* cost
+(what the span itself was billed; only model-call spans have one) and an
+*inclusive* cost (its exclusive cost plus its children's inclusive cost).
+
+| Situation in the telemetry | Rule |
+|---|---|
+| An agent span repeats its calls' `gen_ai.usage.*` | Never billed. Tokens beyond the billed calls below it are listed as a `UsageGap`, not priced. |
+| A model-call span nested in another of the same kind, with no agent or tool span between them (for example an SDK span around a gateway span) | Treated as the same request and billed at one level: the inner calls, because they show each attempt, or the outer call when an inner one has no price or no inner one reports anything. The other level is marked `superseded`. |
+| A model call made by a tool or sub-agent inside a model call; an `embeddings` call inside a chat call; a `gue.span.purpose = evaluation` call inside a work call | Separate work, billed separately. |
+| The same trace ID and span ID delivered twice | The first is kept; repeats are counted in `duplicate_spans`. |
+| A parent span that is not in the export | The span becomes a root of its own and still counts in the trace total. |
+
+The first rule matches upstream guidance: PR
+[#736](https://github.com/open-telemetry/semantic-conventions-genai/pull/736)
+(merged upstream on 2026-11-20) says not to sum `gen_ai.usage.*` over all spans,
+and to filter by `gen_ai.operation.name` instead. Whether a tagged release
+includes it was not checked, so it is cited as guidance and the pin above is
+unchanged.
+
+The second rule is **this project's own heuristic**. Upstream has no rule for it
+yet: the cost proposal (PR #443, open when last read) notes that two nested
+inference spans can both carry a cost, and issue
+[#544](https://github.com/open-telemetry/semantic-conventions-genai/issues/544)
+(separate spans for a request and its inferences) says a rule is needed. It is
+one of the open questions for the step 9 design notes.
+
 ## OTLP JSON input
 
 The reader accepts the OTLP/JSON encoding of `ExportTraceServiceRequest`
@@ -203,5 +231,5 @@ HTTP spans. Behaviour worth knowing when reading its output:
 - By default each `invoke_agent` span also reports the summed usage of every
   model call below it (including failed attempts and the judge), as some
   instrumentations do. That is deliberate: it is the double-counting case
-  step 5 must handle. Turn it off with `SynthConfig(usage_on_agent_spans=False)`.
+  the cost roll-up must handle. Turn it off with `SynthConfig(usage_on_agent_spans=False)`.
 - All names are synthetic (`demo-provider`, `demo-model-large`, `support-agent`).

@@ -112,7 +112,7 @@ class SynthConfig(_Frozen):
     and the evaluation judge, which is what a naive instrumentation would add up.
 
     Some instrumentations do this. It is the double-counting trap that the
-    cost roll-up (ROADMAP step 5) has to avoid, so it is on by default.
+    cost roll-up has to avoid, so it is on by default.
     """
 
 

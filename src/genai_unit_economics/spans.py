@@ -149,7 +149,7 @@ class AgentSpan(_SpanBase):
     """Usage reported on the agent span itself.
 
     Instrumentations may report usage here that *also* appears on the child
-    model-call spans. Cost roll-up must not add both; see ROADMAP step 5.
+    model-call spans. Cost roll-up must not add both; see :mod:`genai_unit_economics.rollup`.
     """
 
 

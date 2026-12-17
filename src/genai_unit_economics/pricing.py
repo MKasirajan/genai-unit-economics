@@ -364,7 +364,7 @@ def price_call(span: ModelCallSpan, book: PriceBook) -> CallCost:
     if tokens.inconsistent:
         notes.append("token breakdown exceeded its total; classes clamped at zero")
 
-    price = _find_price(span, book)
+    price = find_price(span, book)
     if price is None:
         if tokens.total == 0:
             # Nothing was billed in tokens (for example a rate-limited attempt), so
@@ -401,7 +401,8 @@ def price_calls(spans: Iterable[object], book: PriceBook) -> list[CallCost]:
 # --- Internals -----------------------------------------------------------------
 
 
-def _find_price(span: ModelCallSpan, book: PriceBook) -> ModelPrice | None:
+def find_price(span: ModelCallSpan, book: PriceBook) -> ModelPrice | None:
+    """The price entry :func:`price_call` uses for ``span``, or ``None``."""
     # The response model is what served the call, but it is often a dated
     # snapshot name that a pricing file does not list; fall back to the request.
     for model in (span.response_model, span.request_model):

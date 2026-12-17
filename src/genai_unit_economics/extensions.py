@@ -20,14 +20,15 @@ NAMESPACE: Final = "gue."
 CASE_ID: Final = "gue.case.id"
 """Identifier of the business case (ticket, claim, order query) a trace served.
 
-Set on the root span. Several traces may share one case id.
+Set on the root span. Several traces may share one case id. If one trace serves
+several cases, set it on the top span of each case's subtree instead.
 """
 
 CASE_OUTCOME: Final = "gue.case.outcome"
 """How the case ended, as seen when the trace was recorded. See :class:`CaseOutcome`.
 
-Set on the root span. Outcomes can also arrive later from a ticketing system;
-step 6 joins those and lets them win over this attribute.
+Set on the same span as :data:`CASE_ID`. Outcomes can also arrive later from a
+ticketing system; :mod:`genai_unit_economics.outcomes` lets those win over this attribute.
 """
 
 SPAN_PURPOSE: Final = "gue.span.purpose"
@@ -40,7 +41,7 @@ class CaseOutcome(StrEnum):
     RESOLVED = "resolved"
     """Closed by the assistant and not reopened."""
     ESCALATED = "escalated"
-    """Handed to a person."""
+    """Handed to a person. Does not say whether that person went on to close it."""
     REOPENED = "reopened"
     """Closed, then reopened by the customer."""
 

@@ -273,7 +273,7 @@ def _billed_calls(tree: _Tree, calls: Mapping[SpanKey, CallCost]) -> set[SpanKey
     or tool span closes the list, because what runs inside it is separate work.
     """
     kinds = {
-        key: _request_kind(span)
+        key: request_kind(span)
         for key, span in tree.spans.items()
         if isinstance(span, ModelCallSpan)
     }
@@ -295,7 +295,7 @@ def _billed_calls(tree: _Tree, calls: Mapping[SpanKey, CallCost]) -> set[SpanKey
     return billed
 
 
-def _request_kind(span: ModelCallSpan) -> tuple[bool, bool]:
+def request_kind(span: ModelCallSpan) -> tuple[bool, bool]:
     """Nested calls can only be the same request if they are the same kind of call."""
     return (
         span.operation_name == "embeddings",

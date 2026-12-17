@@ -188,6 +188,55 @@ inference spans can both carry a cost, and issue
 (separate spans for a request and its inferences) says a rule is needed. It is
 one of the open questions for the step 9 design notes.
 
+## Outcome join and metric rules
+
+`genai_unit_economics.metrics.analyse()` assigns every billed call to a case,
+joins the case outcomes and adds the spend up. Everything in this section is
+**this project's own definition**; upstream has no notion of a case or of an
+outcome.
+
+**Which case a span belongs to.** The `gue.case.id` on the span itself or on the
+nearest span above it. A subtree cut off from its root joins the trace's case if
+the trace has exactly one. Anything else is reported as unattributed spend and
+is not part of any per-case figure.
+
+**How a case ended.** Resolved means closed and not reopened, whoever closed it.
+
+| Evidence | Status |
+|---|---|
+| Outcome record (for example from a ticketing system) | Wins over the traces. Resolved if `closed` and not `reopened`, otherwise unresolved. |
+| `gue.case.outcome = resolved` on the latest trace, never `reopened` | Resolved |
+| `gue.case.outcome = escalated` on the latest trace | Unresolved, because a trace cannot say that the person went on to close the case. An outcome record can, and the case then counts as resolved. |
+| `gue.case.outcome = reopened` on any trace | Unresolved |
+| Neither | Unknown. Still part of the case spend, but reported apart from unresolved spend. |
+
+**Metrics.**
+
+| Metric | Definition |
+|---|---|
+| Cost per resolved case | Spend on all cases, however they ended, over resolved cases |
+| Cost per escalation | Spend on cases that were handed to a person, over the number of those cases |
+| Unresolved spend | Spend on cases known not to be resolved |
+| Failed attempts (retry / abandon spend) | Cost of billed model calls that ended in an error. *Retried* if another call of the same kind started after it under the same agent or tool span, on any model; *abandoned* if not. |
+| Evaluation overhead | Cost of billed calls with `gue.span.purpose = evaluation` |
+| Cache-miss premium | **Estimate.** For each work call that could contain the shared prompt prefix: prefix tokens neither read from nor written to the cache, times the input price minus the cache-read price |
+
+The leak metrics are views on the same spend and overlap, so they must not be
+added up. Only model calls have a cost: tool fees and the time of the person who
+takes over an escalated case are not in the telemetry.
+
+The retry split is inferred because the conventions have no retry or attempt
+attribute. Issue
+[#476](https://github.com/open-telemetry/semantic-conventions-genai/issues/476)
+raised how usage should be counted across attempts and was closed without adding
+one (read on 2026-12-17 from a copy dated 2026-09-27).
+
+The prefix size behind the cache-miss premium is not in the telemetry either. It
+is the caller's `cacheable_prompt_tokens` or, without it, the smallest cache
+read seen for the same service, agent, provider and model. Calls with no known
+prefix, no price or a provider-reported cost are counted as unmeasured instead
+of as zero.
+
 ## OTLP JSON input
 
 The reader accepts the OTLP/JSON encoding of `ExportTraceServiceRequest`
@@ -206,8 +255,8 @@ The synthetic generator emits them; the reader keeps them in `attributes`.
 
 | Attribute | Set on | Values | Why it exists |
 |---|---|---|---|
-| `gue.case.id` | root span | free-form string | Joins a trace to the business case it served. The conventions have `gen_ai.conversation.id`, but a case (ticket, claim) can span several conversations. |
-| `gue.case.outcome` | root span | `resolved`, `escalated`, `reopened` | Outcome as known when the trace was recorded. Step 6 lets outcomes from a ticketing system override it. |
+| `gue.case.id` | root span (or the top span of each case, if a trace serves several) | free-form string | Joins a trace to the business case it served. The conventions have `gen_ai.conversation.id`, but a case (ticket, claim) can span several conversations. |
+| `gue.case.outcome` | same span as `gue.case.id` | `resolved`, `escalated`, `reopened` | Outcome as known when the trace was recorded. An outcome record from a ticketing system overrides it. |
 | `gue.span.purpose` | model-call span | `work` (default when absent), `evaluation` | Separates LLM-judge calls from calls that served the customer, so evaluation overhead can be costed. The pinned release has evaluation *events* but no way to mark the judge's own model call. |
 
 Whether the SIG should standardise something like these is one of the open

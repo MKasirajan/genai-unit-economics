@@ -11,6 +11,20 @@ try:
 except PackageNotFoundError:  # running from a source tree without installing
     __version__ = "0.0.0"
 
+from genai_unit_economics.chargeback import (
+    BillingAccount,
+    Chargeback,
+    ChargebackRow,
+    Granularity,
+    Owner,
+    OwnershipError,
+    OwnershipMap,
+    OwnershipRule,
+    UnpricedUsage,
+    chargeback,
+    write_csv,
+    write_jsonl,
+)
 from genai_unit_economics.extensions import CaseOutcome, SpanPurpose
 from genai_unit_economics.metrics import (
     CacheMissPremium,
@@ -59,18 +73,22 @@ from genai_unit_economics.synth import SynthConfig, SynthTrace, generate
 
 __all__ = [
     "AgentSpan",
+    "BillingAccount",
     "CacheMissPremium",
     "CallCost",
     "CaseCost",
     "CaseOutcome",
     "CaseResult",
     "CaseStatus",
+    "Chargeback",
+    "ChargebackRow",
     "CostRollup",
     "CostSource",
     "CostTotal",
     "EvaluationResult",
     "FailedAttempts",
     "GenAISpan",
+    "Granularity",
     "MixedCurrencyError",
     "ModelCallSpan",
     "ModelPrice",
@@ -79,6 +97,10 @@ __all__ = [
     "OutcomeError",
     "OutcomeRecord",
     "OutcomeSource",
+    "Owner",
+    "OwnershipError",
+    "OwnershipMap",
+    "OwnershipRule",
     "PriceBook",
     "PricingError",
     "RollupError",
@@ -90,13 +112,17 @@ __all__ = [
     "TokenUsage",
     "ToolSpan",
     "UnitEconomics",
+    "UnpricedUsage",
     "UsageGap",
     "__version__",
     "analyse",
+    "chargeback",
     "generate",
     "parse_otlp_json",
     "price_call",
     "price_calls",
     "read_otlp_json",
     "roll_up",
+    "write_csv",
+    "write_jsonl",
 ]

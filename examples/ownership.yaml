@@ -1,0 +1,19 @@
+# Example ownership file for the synthetic demo traces.
+#
+# Rules are tried in order; the first match decides who pays for a model call.
+# `match` can name a `service_name` (the service.name resource attribute), an
+# `agent_name` (gen_ai.agent.name of the nearest agent span above the call),
+# or both. A condition left out matches anything. Calls that match no rule are
+# charged to an "unallocated" owner, so the rows still add up to the total.
+owners:
+  - match:
+      service_name: demo-support-assistant
+      agent_name: billing-agent
+    team: payments
+    product: refunds
+    budget_owner: payments-lead
+  - match:
+      service_name: demo-support-assistant
+    team: customer-support
+    product: support-assistant
+    budget_owner: support-lead

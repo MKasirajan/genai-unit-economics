@@ -10,7 +10,7 @@ One step per pull request, reviewed and merged by me. December runs three build 
 - [x] **4. Pricing adapter (Sat 12 Dec)** — price per token class from a YAML pricing file or a local copy of a community cost-map JSON (read, not vendored); prefer provider-reported cost when present and record `source = provider | local`, following the open OpenTelemetry cost proposal. Tests for each token class.
 - [x] **5. Cost roll-up without double counting (Tue 15 Dec)** — exclusive vs inclusive cost on nested spans; property-based tests (hypothesis) that a tree's inclusive cost equals the sum of its exclusive costs.
 - [x] **6. Outcome join and metrics (Thu 17 Dec)** — cost per resolved case (resolved = closed and not reopened, whoever closed it), cost per escalation, and leak metrics: unresolved spend, retry/abandon spend, cache-miss premium, evaluation overhead. Tests against the synthetic generator's known totals.
-- [ ] **7. FOCUS-aligned chargeback export (Sat 19 Dec)** — check the current FOCUS release and record which columns are used and how they map; rows per team / product / budget owner per period; CSV and JSONL writers; tests.
+- [x] **7. FOCUS-aligned chargeback export (Sat 19 Dec)** — check the current FOCUS release and record which columns are used and how they map; rows per team / product / budget owner per period; CSV and JSONL writers; tests.
 - [ ] **8. CLI and report (Tue 22 Dec)** — `gue analyze traces.json --pricing pricing.yaml --outcomes outcomes.csv` printing a one-page markdown report; `gue synth` for demo data; tests.
 - [ ] **9. Docs and release (Sat 26 Dec)** — README walkthrough with real output, design notes (double counting, outcome join, open questions for the OpenTelemetry GenAI SIG), CHANGELOG, version 0.1.0.
 

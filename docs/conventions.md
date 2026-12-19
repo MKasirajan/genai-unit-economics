@@ -101,7 +101,7 @@ merged and released, this project treats all of them as proposals:
 |---|---|---|
 | Per-call cost (`gen_ai.usage.cost.*`) | [PR #443](https://github.com/open-telemetry/semantic-conventions-genai/pull/443) (open) | The pricing module reads `gen_ai.usage.cost.amount`, `gen_ai.usage.cost.currency` and `gen_ai.usage.cost.source` (see below). Everything under the `gen_ai.usage.cost.` prefix is also kept verbatim in `ModelCallSpan.proposed_cost_attributes`. |
 | Cost per token class | [Issue #484](https://github.com/open-telemetry/semantic-conventions-genai/issues/484), [PR #607](https://github.com/open-telemetry/semantic-conventions-genai/pull/607) (open) | Not read from spans. This project computes its own per-class split (`CallCost.by_class`) when it prices a call locally. |
-| Cost allocation | [Issue #575](https://github.com/open-telemetry/semantic-conventions-genai/issues/575) | Not read yet. Step 7 (chargeback) revisits it. |
+| Cost allocation | [Issue #575](https://github.com/open-telemetry/semantic-conventions-genai/issues/575) | Not read. The chargeback rows (step 7) allocate whole calls with this project's own ownership file instead; see "FOCUS chargeback columns" below. Whether a span attribute should carry the owner is an open question for the step 9 design notes. |
 | Evaluation metadata | PR #590 | Not read yet. Only the released `gen_ai.evaluation.*` attributes are used. |
 
 The attribute names in open proposals may change before merge. The reader test
@@ -236,6 +236,75 @@ is the caller's `cacheable_prompt_tokens` or, without it, the smallest cache
 read seen for the same service, agent, provider and model. Calls with no known
 prefix, no price or a provider-reported cost are counted as unmeasured instead
 of as zero.
+
+## FOCUS chargeback columns
+
+`genai_unit_economics.chargeback` writes rows whose column names come from the
+FinOps Open Cost and Usage Specification (FOCUS), Cost and Usage dataset.
+
+| | |
+|---|---|
+| Latest release | **FOCUS 1.5**, ratified 2026-12-03 ([announcement](https://www.finops.org/insights/introducing-focus-1-5/)) |
+| Column IDs checked against | **FOCUS 1.4**, [Cost and Usage dataset](https://focus.finops.org/docs/specification/v1-4/datasets/cost-and-usage/) |
+| Checked on | 2026-12-19 |
+
+The v1.5 column pages could not be read when this was written, so the column
+IDs below were checked against the 1.4 column list. Every column used here is
+in that list. The 1.5 announcement adds columns (Allocated Service Name,
+Principal ID, Credential ID, Requester Details, a preview SKU Price dataset)
+and AI-model SKU price details (ModelId, TokenDirection, TokenCacheAction and
+others), and says six changes can affect existing queries; those six were not
+checked. Re-checking against 1.5 is a task for step 9.
+
+The output is **aligned with** FOCUS, not a conformant FOCUS dataset: the
+telemetry knows what each call cost at the prices in the pricing file, but not
+the invoice, discounts or commitments behind it.
+
+**One row** = billed model calls of one owner (team, product, budget owner),
+provider, model and currency, in one charge period (a UTC day or calendar
+month, by the call span's start time). Superseded calls are skipped as in the
+roll-up, so the rows of a currency add up to the roll-up total. Calls with no
+price are reported apart (`Chargeback.unpriced`), never as zero-cost rows.
+
+| Column | Level in 1.4 | Value |
+|---|---|---|
+| `BilledCost`, `EffectiveCost`, `ListCost`, `ContractedCost` | Mandatory | All four are the computed cost (local pricing or provider-reported). Discounts and commitments are not visible in telemetry. |
+| `BillingCurrency` | Mandatory | Currency of the price or reported cost |
+| `BillingAccountId`, `BillingAccountName` | Mandatory | Supplied by the caller (`BillingAccount`); `unknown` by default |
+| `BillingPeriodStart`, `BillingPeriodEnd` | Mandatory | Calendar month (UTC) of the charge period; end exclusive |
+| `ChargePeriodStart`, `ChargePeriodEnd` | Mandatory | Day or month (UTC); end exclusive |
+| `ChargeCategory` | Mandatory | `Usage` |
+| `ChargeClass` | Mandatory | null (not a correction) |
+| `ChargeDescription` | Mandatory | `<model> model calls via <provider>` |
+| `ChargeFrequency` | Recommended | `Usage-Based` |
+| `ConsumedQuantity`, `ConsumedUnit` | Conditional | Input plus output tokens, each counted once; `Tokens` |
+| `PricingQuantity`, `PricingUnit` | Mandatory (nullable) | null: a row blends token classes with different prices, so there is no single pricing quantity |
+| `ServiceProviderName` | Mandatory | `gen_ai.provider.name`, or `unknown` |
+| `HostProviderName` | Mandatory (nullable) | null |
+| `InvoiceIssuerName` | Mandatory | Same as `ServiceProviderName`. Telemetry does not show a reseller or gateway that invoices instead. |
+| `ServiceCategory` | Mandatory | `AI and Machine Learning` |
+| `ServiceName` | Mandatory | The model name. Telemetry names the model, not the provider's product. |
+| `Tags` | Conditional | JSON object `{"team", "product", "budget_owner"}` from the ownership file (one user-defined tag scheme, so no key prefix) |
+
+Columns of this project's own, under FOCUS's required `x_` prefix for custom
+columns: `x_Team`, `x_Product`, `x_BudgetOwner` (the same values as `Tags`, so
+a spreadsheet can pivot on them) and `x_BilledCalls`.
+
+The allocation columns (`AllocatedMethodId`, `AllocatedResourceId`,
+`AllocatedTags`) are not used: they describe splitting one shared charge, and
+these rows assign whole calls to an owner.
+
+CSV writes null as an empty cell and `Tags` as JSON text. JSONL writes decimals
+as strings, so no precision is lost. Dates use the FOCUS format
+`YYYY-MM-DDTHH:mm:ssZ`.
+
+### Ownership file (this project's own format)
+
+See [`examples/ownership.yaml`](../examples/ownership.yaml). Rules are tried in
+order; each can match `service_name` (the `service.name` resource attribute of
+the call's span), `agent_name` (`gen_ai.agent.name` of the nearest agent span
+above the call), or both. Calls no rule matches are charged to an
+`unallocated` owner, so nothing drops out of the totals.
 
 ## OTLP JSON input
 

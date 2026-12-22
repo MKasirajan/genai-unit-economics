@@ -29,6 +29,7 @@ from genai_unit_economics.synth import (
     SynthTrace,
     generate,
     sum_usage,
+    ticket_records,
 )
 
 
@@ -257,3 +258,30 @@ def test_invalid_configs_are_rejected() -> None:
         SynthConfig(retry_rate=1.5)
     with pytest.raises(ValidationError, match="at least one outcome weight"):
         OutcomeMix(resolved=0, escalated=0, reopened=0)
+
+
+# --- Ticket records ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("rate", [0.0, 0.5, 1.0])
+def test_ticket_records_agree_with_the_traces(rate: float) -> None:
+    trace = generate(SynthConfig(seed=5, cases=40))
+    records = ticket_records(trace, human_close_rate=rate)
+    assert [r.case_id for r in records] == [case.case_id for case in trace.cases]
+    escalated_closed = []
+    for case, record in zip(trace.cases, records, strict=True):
+        assert record.escalated is (case.outcome is CaseOutcome.ESCALATED)
+        assert record.reopened is (case.outcome is CaseOutcome.REOPENED)
+        if record.escalated:
+            escalated_closed.append(record.closed)
+        else:
+            assert record.closed
+    assert escalated_closed, "seed 5 should produce escalations"
+    if rate in (0.0, 1.0):
+        assert set(escalated_closed) == {bool(rate)}
+    assert ticket_records(trace, human_close_rate=rate) == records
+
+
+def test_ticket_records_reject_bad_rates() -> None:
+    with pytest.raises(ValueError, match="human_close_rate"):
+        ticket_records(generate(SynthConfig(cases=1)), human_close_rate=1.5)

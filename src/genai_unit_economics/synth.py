@@ -45,6 +45,7 @@ from pydantic import (
 from genai_unit_economics import conventions as c
 from genai_unit_economics import extensions as x
 from genai_unit_economics.extensions import CaseOutcome, SpanPurpose
+from genai_unit_economics.outcomes import OutcomeRecord
 from genai_unit_economics.spans import TokenUsage
 
 PROVIDER = "demo-provider"
@@ -220,6 +221,33 @@ def generate(config: SynthConfig | None = None) -> SynthTrace:
         ]
     }
     return SynthTrace(config=config, cases=tuple(cases), document=document)
+
+
+def ticket_records(trace: SynthTrace, *, human_close_rate: float = 0.5) -> list[OutcomeRecord]:
+    """Outcome records a ticketing system might hold for the generated cases.
+
+    They agree with the outcome on each trace, and add the one thing a trace
+    cannot know: whether the person who picked up an escalated case went on to
+    close it. Each escalated case is closed with probability
+    ``human_close_rate``, drawn from a generator seeded with the trace's seed,
+    so the records are as reproducible as the traces.
+    """
+    if not 0.0 <= human_close_rate <= 1.0:
+        raise ValueError("human_close_rate must be between 0 and 1")
+    rng = random.Random(f"tickets-{trace.config.seed}")
+    records: list[OutcomeRecord] = []
+    for case in trace.cases:
+        escalated = case.outcome is CaseOutcome.ESCALATED
+        closed = rng.random() < human_close_rate if escalated else True
+        records.append(
+            OutcomeRecord(
+                case_id=case.case_id,
+                closed=closed,
+                reopened=case.outcome is CaseOutcome.REOPENED,
+                escalated=escalated,
+            )
+        )
+    return records
 
 
 # --- Internals -------------------------------------------------------------------

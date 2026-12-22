@@ -40,6 +40,8 @@ from genai_unit_economics.outcomes import (
     OutcomeError,
     OutcomeRecord,
     OutcomeSource,
+    read_outcomes_csv,
+    write_outcomes_csv,
 )
 from genai_unit_economics.pricing import (
     CallCost,
@@ -51,6 +53,7 @@ from genai_unit_economics.pricing import (
     price_call,
     price_calls,
 )
+from genai_unit_economics.report import ReportSource, render_report
 from genai_unit_economics.rollup import (
     CostRollup,
     CostTotal,
@@ -69,7 +72,7 @@ from genai_unit_economics.spans import (
     TokenUsage,
     ToolSpan,
 )
-from genai_unit_economics.synth import SynthConfig, SynthTrace, generate
+from genai_unit_economics.synth import SynthConfig, SynthTrace, generate, ticket_records
 
 __all__ = [
     "AgentSpan",
@@ -103,6 +106,7 @@ __all__ = [
     "OwnershipRule",
     "PriceBook",
     "PricingError",
+    "ReportSource",
     "RollupError",
     "SpanCost",
     "SpanPurpose",
@@ -122,7 +126,11 @@ __all__ = [
     "price_call",
     "price_calls",
     "read_otlp_json",
+    "read_outcomes_csv",
+    "render_report",
     "roll_up",
+    "ticket_records",
     "write_csv",
     "write_jsonl",
+    "write_outcomes_csv",
 ]

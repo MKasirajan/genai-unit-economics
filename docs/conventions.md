@@ -210,6 +210,20 @@ is not part of any per-case figure.
 | `gue.case.outcome = reopened` on any trace | Unresolved |
 | Neither | Unknown. Still part of the case spend, but reported apart from unresolved spend. |
 
+**Outcome records file.** `gue analyze --outcomes` reads a CSV with a header
+row. This format is this project's own; it is not part of any standard.
+
+| Column | Required | Meaning |
+|---|---|---|
+| `case_id` | yes | Matches `gue.case.id` on the traces |
+| `closed` | yes | Closed at some point, by the assistant or a person |
+| `reopened` | no | Reopened at any point after being closed. Empty means `false` |
+| `escalated` | no | Handed to a person. Empty means the system does not track it, so the traces decide |
+
+Booleans are `true`/`false`, `yes`/`no` or `1`/`0`, in any case. Columns can be
+in any order and other columns are ignored, so a ticketing export can be used
+as is. Contradicting rows for one case are an error; identical repeats are fine.
+
 **Metrics.**
 
 | Metric | Definition |

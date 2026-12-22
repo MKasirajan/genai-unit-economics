@@ -33,6 +33,24 @@ It grows out of my newsletter *AI Pilot to P&L* and three smaller reference repo
 
 v0.2 (January 2027) adds an OpenTelemetry Collector processor in Go that computes the same metrics in the pipeline.
 
+## Try it
+
+Everything below runs on synthetic data. `gue synth` writes demo traces and the
+outcome records a ticketing system might hold for them; `gue analyze` prints a
+one-page markdown report.
+
+```bash
+uv run gue synth -o traces.json --outcomes outcomes.csv
+uv run gue analyze traces.json --pricing examples/pricing.yaml --outcomes outcomes.csv \
+    --ownership examples/ownership.yaml --chargeback chargeback.csv
+```
+
+`--pricing` also takes a local copy of a community cost-map JSON. Without
+`--outcomes`, the outcome on each trace decides (and an escalated case stays
+unresolved, because a trace cannot know that a person closed it). `gue analyze
+--help` lists the other options. A full walkthrough with real output comes with
+v0.1.0.
+
 ## Plan
 
 The build plan is in [ROADMAP.md](ROADMAP.md).

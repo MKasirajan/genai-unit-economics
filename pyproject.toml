@@ -1,6 +1,6 @@
 [project]
 name = "genai-unit-economics"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "OpenTelemetry GenAI spans to cost per resolved case, leak metrics and FOCUS-aligned chargeback."
 readme = "README.md"
 license = "MIT"

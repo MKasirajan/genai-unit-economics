@@ -1,6 +1,6 @@
 # Roadmap
 
-One step per pull request, reviewed and merged by me. December runs three build days a week alongside the smaller repos; January runs daily.
+One step per pull request, reviewed and merged by me. Built in small steps alongside the other repos; v0.2.0 follows in January.
 
 ## v0.1.0 — Python package and CLI (Dec 2026)
 
@@ -12,7 +12,7 @@ One step per pull request, reviewed and merged by me. December runs three build 
 - [x] **6. Outcome join and metrics (Thu 17 Dec)** — cost per resolved case (resolved = closed and not reopened, whoever closed it), cost per escalation, and leak metrics: unresolved spend, retry/abandon spend, cache-miss premium, evaluation overhead. Tests against the synthetic generator's known totals.
 - [x] **7. FOCUS-aligned chargeback export (Sat 19 Dec)** — check the current FOCUS release and record which columns are used and how they map; rows per team / product / budget owner per period; CSV and JSONL writers; tests.
 - [x] **8. CLI and report (Tue 22 Dec)** — `gue analyze traces.json --pricing pricing.yaml --outcomes outcomes.csv` printing a one-page markdown report; `gue synth` for demo data; tests.
-- [ ] **9. Docs and release (Sat 26 Dec)** — README walkthrough with real output, design notes (double counting, outcome join, open questions for the OpenTelemetry GenAI SIG), CHANGELOG, version 0.1.0.
+- [x] **9. Docs and release (Sat 26 Dec)** — README walkthrough with real output, design notes (double counting, outcome join, open questions for the OpenTelemetry GenAI SIG), CHANGELOG, version 0.1.0.
 
 ## v0.2.0 — OpenTelemetry Collector processor (Jan 2027)
 

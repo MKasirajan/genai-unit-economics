@@ -101,7 +101,7 @@ merged and released, this project treats all of them as proposals:
 |---|---|---|
 | Per-call cost (`gen_ai.usage.cost.*`) | [PR #443](https://github.com/open-telemetry/semantic-conventions-genai/pull/443) (open) | The pricing module reads `gen_ai.usage.cost.amount`, `gen_ai.usage.cost.currency` and `gen_ai.usage.cost.source` (see below). Everything under the `gen_ai.usage.cost.` prefix is also kept verbatim in `ModelCallSpan.proposed_cost_attributes`. |
 | Cost per token class | [Issue #484](https://github.com/open-telemetry/semantic-conventions-genai/issues/484), [PR #607](https://github.com/open-telemetry/semantic-conventions-genai/pull/607) (open) | Not read from spans. This project computes its own per-class split (`CallCost.by_class`) when it prices a call locally. |
-| Cost allocation | [Issue #575](https://github.com/open-telemetry/semantic-conventions-genai/issues/575) | Not read. The chargeback rows (step 7) allocate whole calls with this project's own ownership file instead; see "FOCUS chargeback columns" below. Whether a span attribute should carry the owner is an open question for the step 9 design notes. |
+| Cost allocation | [Issue #575](https://github.com/open-telemetry/semantic-conventions-genai/issues/575) | Not read. The chargeback rows (step 7) allocate whole calls with this project's own ownership file instead; see "FOCUS chargeback columns" below. Whether a span attribute should carry the owner is an open question in the [design notes](design.md#4-open-questions-for-the-opentelemetry-genai-sig). |
 | Evaluation metadata | PR #590 | Not read yet. Only the released `gen_ai.evaluation.*` attributes are used. |
 
 The attribute names in open proposals may change before merge. The reader test
@@ -126,7 +126,7 @@ package priced the call from its token counts*. A span whose
 `gen_ai.usage.cost.source` is `local` (the emitter computed it) therefore still
 gets `CallCost.source = provider` here, and the span's own value is kept
 alongside. Whether these two layers should be told apart upstream is one of the
-open questions for the step 9 design notes.
+open questions in the [design notes](design.md#4-open-questions-for-the-opentelemetry-genai-sig).
 
 The per-class names proposed in #484/#607 (`gen_ai.usage.cost.input`,
 `.output`, `.cache_read`, `.cache_write`, `.reasoning`, and `.tool` in #484)
@@ -186,7 +186,7 @@ yet: the cost proposal (PR #443, open when last read) notes that two nested
 inference spans can both carry a cost, and issue
 [#544](https://github.com/open-telemetry/semantic-conventions-genai/issues/544)
 (separate spans for a request and its inferences) says a rule is needed. It is
-one of the open questions for the step 9 design notes.
+one of the open questions in the [design notes](design.md#4-open-questions-for-the-opentelemetry-genai-sig).
 
 ## Outcome join and metric rules
 
@@ -260,7 +260,7 @@ FinOps Open Cost and Usage Specification (FOCUS), Cost and Usage dataset.
 |---|---|
 | Latest release | **FOCUS 1.5**, ratified 2026-12-03 ([announcement](https://www.finops.org/insights/introducing-focus-1-5/)) |
 | Column IDs checked against | **FOCUS 1.4**, [Cost and Usage dataset](https://focus.finops.org/docs/specification/v1-4/datasets/cost-and-usage/) |
-| Checked on | 2026-12-19 |
+| Checked on | 2026-12-19 (columns, against 1.4); 2026-12-26 (1.5 changes, against the announcement) |
 
 The v1.5 column pages could not be read when this was written, so the column
 IDs below were checked against the 1.4 column list. Every column used here is
@@ -268,7 +268,23 @@ in that list. The 1.5 announcement adds columns (Allocated Service Name,
 Principal ID, Credential ID, Requester Details, a preview SKU Price dataset)
 and AI-model SKU price details (ModelId, TokenDirection, TokenCacheAction and
 others), and says six changes can affect existing queries; those six were not
-checked. Re-checking against 1.5 is a task for step 9.
+checked at the time.
+
+**Re-checked for v0.1.0 on 2026-12-26**, against the FOCUS 1.5 announcement
+(the 1.5 column pages still could not be read from here). The announcement
+says 1.5 does not remove or rename any columns, so every column ID above is
+still valid. Of the changes it lists, these touch columns used here:
+
+| 1.5 change (as the announcement describes it) | Effect on these rows |
+|---|---|
+| `ContractedCost` and Contracted Unit Price no longer reflect commitment discounts; Contracted Unit Price equals List Unit Price when no negotiated terms apply | None. Telemetry sees neither negotiated terms nor commitments, so `ContractedCost` stays equal to `ListCost`. |
+| A cached token is counted once in `ConsumedQuantity` when a provider reports cached tokens on their own row | Already the case: cache reads and writes are counted inside input tokens, never added again. |
+| `ConsumedUnit` / `PricingUnit` gain count units such as Characters, Images, Messages and Pages | None. Rows count `Tokens`. |
+| User-defined `Tags` keys must match the keys at the tag source, plus any scheme prefix | Met: the keys are the ownership file's own field names (`team`, `product`, `budget_owner`), with no prefix. |
+
+The other changes (consumption currency, SKU price scoping, commitment
+duration units, a Bare Metal service subcategory) concern columns these rows do
+not use. A column-by-column check against the 1.5 pages is still to do.
 
 The output is **aligned with** FOCUS, not a conformant FOCUS dataset: the
 telemetry knows what each call cost at the prices in the pricing file, but not
@@ -343,7 +359,7 @@ The synthetic generator emits them; the reader keeps them in `attributes`.
 | `gue.span.purpose` | model-call span | `work` (default when absent), `evaluation` | Separates LLM-judge calls from calls that served the customer, so evaluation overhead can be costed. The pinned release has evaluation *events* but no way to mark the judge's own model call. |
 
 Whether the SIG should standardise something like these is one of the open
-questions for the step 9 design notes.
+questions in the [design notes](design.md#4-open-questions-for-the-opentelemetry-genai-sig).
 
 ## Synthetic traces
 
